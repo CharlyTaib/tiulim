@@ -31,3 +31,4 @@ button.big.alt{background:#1971c2;margin-top:12px}
 .me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35),0 1px 4px rgba(0,0,0,.4)}
 .leaflet-control-layers{direction:rtl;margin-top:64px!important}
 .leaflet-control-layers-toggle{background-image:none!important;display:flex!important;align-items:center;justify-content:center;font-size:22px;text-decoration:none;color:#333}.leaflet-control-layers-toggle::after{content:"🗂"}
+.leaflet-popup-content{direction:rtl;text-align:right;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:14px;margin:12px 14px}.popnote{color:#555;margin-top:4px;line-height:1.4}.popnav{display:flex;gap:6px;margin-top:8px}.popnav a{flex:1;text-align:center;background:#1971c2;color:#fff!important;border-radius:8px;padding:6px 4px;text-decoration:none;font-weight:600;font-size:13px}

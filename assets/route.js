@@ -9,6 +9,8 @@ $('facts').innerHTML = R.facts.map(f => `<div><b>${esc(f[0])}</b><span>${esc(f[1
 $('startBtn').textContent = '📍 נקודת ההתחלה: ' + R.start.name;
 $('hint').textContent = R.start.hint || '';
 $('howto').innerHTML = R.howto.map(s => `<li>${md(s)}</li>`).join('');
+if (R.howtoTitle) document.querySelector('.howto h4').textContent = R.howtoTitle;
+if (R.mapBtnText) $('mapBtn').textContent = R.mapBtnText;
 $('warn').textContent = R.warn || ''; if (!R.warn) $('warn').remove();
 $('tips').innerHTML = (R.tips || []).map(s => `<li>${md(s)}</li>`).join('');
 if (R.source) $('src').innerHTML = 'מקור: ' + esc(R.source.name) + (R.source.url ? ` · <a href="${esc(R.source.url)}" target="_blank" rel="noopener">לפוסט המקורי</a>` : '');
@@ -48,9 +50,11 @@ function initMap() {
   L.polyline(line, { color: '#fff', weight: 9, opacity: .8 }).addTo(map);
   L.polyline(line, exact ? { color: '#e8590c', weight: 5 } : { color: '#e8590c', weight: 5, dashArray: '10 8' }).addTo(map);
 
-  const pin = (lat, lng, txt, bg, title) => L.marker([lat, lng], { icon: L.divIcon({ className: '', html: `<div class="pin" style="background:${bg}">${txt}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] }) }).bindPopup(esc(title)).addTo(map);
+  const navLinks = (lat, lng) => `<div class="popnav"><a href="https://waze.com/ul?ll=${lat},${lng}&navigate=yes" target="_blank" rel="noopener">Waze</a><a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" rel="noopener">Google Maps</a></div>`;
+  const pin = (lat, lng, txt, bg, title, note) => L.marker([lat, lng], { icon: L.divIcon({ className: '', html: `<div class="pin" style="background:${bg}">${txt}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] }) })
+    .bindPopup(`<b>${esc(title)}</b>${note ? `<div class="popnote">${esc(note)}</div>` : ''}${navLinks(lat, lng)}`).addTo(map);
   pin(S.lat, S.lng, 'P', '#2b8a3e', 'התחלה: ' + S.name);
-  (R.waypoints || []).forEach(w => pin(w.lat, w.lng, w.emoji || '•', w.color || '#7048e8', w.name));
+  (R.waypoints || []).forEach(w => pin(w.lat, w.lng, w.emoji || '•', w.color || '#7048e8', w.name, w.note));
   fit();
 
   map.on('dragstart', () => { follow = false; $('meBtn').classList.remove('on'); });
@@ -68,12 +72,19 @@ function onPos(p) {
   } else { me.setLatLng(here); acc.setLatLng(here).setRadius(p.coords.accuracy); }
   if (follow) map.setView(here, Math.max(map.getZoom(), 16));
   // nearest point on the route
-  let best = 1e12, bi = 0;
-  line.forEach((q, i) => { const d = dist(here, q); if (d < best) { best = d; bi = i; } });
-  const dStart = dist(here, [S.lat, S.lng]);
+  // distance to each segment (not just to vertices), so sparse road-trip lines work too
+  let best = 1e12, along = 0;
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], k = Math.cos(a[0] * Math.PI / 180);
+    const bx = (b[1] - a[1]) * k, by = b[0] - a[0], px = (here[1] - a[1]) * k, py = here[0] - a[0];
+    const t = Math.max(0, Math.min(1, (px * bx + py * by) / ((bx * bx + by * by) || 1)));
+    const q = [a[0] + by * t, a[1] + (b[1] - a[1]) * t], d = dist(here, q);
+    if (d < best) { best = d; along = cum[i - 1] + dist(a, q); }
+  }
+  const dStart = dist(here, [S.lat, S.lng]), near = R.onRouteMeters || 150;
   let msg;
-  if (best > 150) msg = dStart < 20000 ? `📍 ${fmt(dStart)} מנקודת ההתחלה` : 'את/ה רחוק/ה מהמסלול – נווט/י קודם לנקודת ההתחלה';
-  else msg = `✅ על המסלול · עברת ~${fmt(cum[bi])} מתוך ${fmt(total)}`;
+  if (best > near) msg = dStart < 20000 ? `📍 ${fmt(dStart)} מנקודת ההתחלה` : (R.roadTrip ? `📍 ${fmt(best)} מהמסלול` : 'את/ה רחוק/ה מהמסלול – נווט/י קודם לנקודת ההתחלה');
+  else msg = `✅ על המסלול · עברת ~${fmt(along)} מתוך ${fmt(total)}`;
   $('status').textContent = msg;
 }
 
