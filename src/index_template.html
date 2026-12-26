@@ -1,0 +1,31 @@
+__HEAD__
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1d2a1f;background:linear-gradient(160deg,#d8f0dc,#cfe4f5);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 14px 40px}
+h1{margin:0;font-size:32px;color:#2b5d34}.sub{color:#555;margin:4px 0 16px;font-size:15px}
+.bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.chip{border:0;border-radius:20px;padding:8px 16px;background:#fff;font-size:15px;font-weight:600;color:#2b5d34;box-shadow:0 1px 4px rgba(0,0,0,.1);font-family:inherit}
+.chip.on{background:#2b8a3e;color:#fff}
+#q{width:100%;padding:12px 14px;border-radius:14px;border:0;font-size:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.1);font-family:inherit}
+a.card{display:block;background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;text-decoration:none;color:inherit;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.card h3{margin:0 0 2px;font-size:19px;color:#2b5d34}.area{font-size:13px;color:#777}
+.tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}.tags span{background:#f3f7f2;border-radius:10px;padding:4px 10px;font-size:13px}
+.notes{font-size:13px;color:#555;margin-top:8px}.done{color:#1971c2;font-size:13px;margin-top:6px}
+.empty{text-align:center;color:#666;padding:30px}
+</style>
+<body><div class="wrap">
+<h1>📒 מחברת טיולים</h1><div class="sub" id="cnt"></div>
+<div class="bar"><button class="chip on" data-f="">הכל</button><button class="chip" data-f="ארץ">בארץ</button><button class="chip" data-f="חו&quot;ל">בחו"ל</button><button class="chip" data-f="todo">עוד לא טיילנו</button></div>
+<input id="q" placeholder="חיפוש: שם, אזור, קושי…">
+<div id="list"></div></div>
+<script>
+const T=__DATA__; let f='', q='';
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function draw(){const L=T.filter(t=>(!f||(f==='todo'?!t.done:t.where===f))&&(!q||Object.values(t).join(' ').includes(q)));
+document.getElementById('cnt').textContent=T.length+' מסלולים · עודכן __DATE__';
+document.getElementById('list').innerHTML=L.map(t=>`<a class="card" href="./${e(t.slug)}/"><h3>${e(t.name)}</h3><div class="area">${e(t.area)}${t.where&&t.where!=='ארץ'?' · '+e(t.where):''}</div>
+<div class="tags">${[t.len,t.time,t.kind,t.level].filter(Boolean).map(x=>`<span>${e(x)}</span>`).join('')}${t.rate?`<span>${'★'.repeat(+t.rate||0)}</span>`:''}</div>
+${t.notes?`<div class="notes">${e(t.notes)}</div>`:''}${t.done?`<div class="done">✔ טיילנו: ${e(t.done)}</div>`:''}</a>`).join('')||'<div class="empty">אין מסלולים שמתאימים</div>';}
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');f=b.dataset.f;draw();});
+document.getElementById('q').oninput=ev=>{q=ev.target.value.trim();draw();};draw();
+</script></body></html>

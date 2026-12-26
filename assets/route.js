@@ -1,0 +1,86 @@
+const R = window.R;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+
+// ---- intro ----
+$('t').textContent = R.title; $('st').textContent = R.subtitle;
+$('facts').innerHTML = R.facts.map(f => `<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
+$('startBtn').textContent = '📍 נקודת ההתחלה: ' + R.start.name;
+$('hint').textContent = R.start.hint || '';
+$('howto').innerHTML = R.howto.map(s => `<li>${md(s)}</li>`).join('');
+$('warn').textContent = R.warn || ''; if (!R.warn) $('warn').remove();
+$('tips').innerHTML = (R.tips || []).map(s => `<li>${md(s)}</li>`).join('');
+if (R.source) $('src').innerHTML = 'מקור: ' + esc(R.source.name) + (R.source.url ? ` · <a href="${esc(R.source.url)}" target="_blank" rel="noopener">לפוסט המקורי</a>` : '');
+
+const S = R.start, ll = S.lat + ',' + S.lng;
+$('wazeLink').href = `https://waze.com/ul?ll=${ll}&navigate=yes`;
+$('gmapsLink').href = `https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving`;
+$('appleLink').href = `https://maps.apple.com/?daddr=${ll}&dirflg=d`;
+$('gwalk').href = `https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=walking`;
+if (R.israel !== false) $('ihmLink').href = `https://israelhiking.osm.org.il/map/15/${S.lat}/${S.lng}`;
+else { $('ihmLink').href = `https://www.openstreetmap.org/#map=15/${S.lat}/${S.lng}`; $('ihmLink').textContent = 'מפת שבילים (OSM)'; }
+
+$('startBtn').onclick = () => $('sheet').classList.remove('hidden');
+$('closeSheet').onclick = () => $('sheet').classList.add('hidden');
+$('sheet').onclick = e => { if (e.target.id === 'sheet') $('sheet').classList.add('hidden'); };
+
+// ---- map ----
+let map, me, acc, follow = true, line = [], cum = [0], total = 0;
+function dist(a, b) { const k = Math.PI / 180, x = (b[1] - a[1]) * k * Math.cos((a[0] + b[0]) / 2 * k), y = (b[0] - a[0]) * k; return Math.hypot(x, y) * 6371000; }
+function fmt(m) { return m >= 1000 ? (m / 1000).toFixed(1) + ' ק"מ' : Math.round(m / 10) * 10 + ' מ\''; }
+
+function initMap() {
+  map = L.map('map', { zoomControl: false });
+  const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Esri' });
+  const layers = { 'מפה רגילה': osm, 'לוויין': sat };
+  if (R.israel !== false) {
+    const ihm = L.tileLayer('https://israelhiking.osm.org.il/Hebrew/Tiles/{z}/{x}/{y}.png', { maxZoom: 16, maxNativeZoom: 16, attribution: 'Israel Hiking Map' });
+    layers['מפת סימון שבילים'] = ihm;
+  }
+  osm.addTo(map);
+  L.control.layers(layers, null, { position: 'topright' }).addTo(map);
+
+  line = R.track && R.track.length > 1 ? R.track : [[S.lat, S.lng], ...(R.waypoints || []).map(w => [w.lat, w.lng])];
+  for (let i = 1; i < line.length; i++) { total += dist(line[i - 1], line[i]); cum.push(total); }
+  const exact = !!(R.track && R.track.length > 1);
+  L.polyline(line, { color: '#fff', weight: 9, opacity: .8 }).addTo(map);
+  L.polyline(line, exact ? { color: '#e8590c', weight: 5 } : { color: '#e8590c', weight: 5, dashArray: '10 8' }).addTo(map);
+
+  const pin = (lat, lng, txt, bg, title) => L.marker([lat, lng], { icon: L.divIcon({ className: '', html: `<div class="pin" style="background:${bg}">${txt}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] }) }).bindPopup(esc(title)).addTo(map);
+  pin(S.lat, S.lng, 'P', '#2b8a3e', 'התחלה: ' + S.name);
+  (R.waypoints || []).forEach(w => pin(w.lat, w.lng, w.emoji || '•', w.color || '#7048e8', w.name));
+  fit();
+
+  map.on('dragstart', () => { follow = false; $('meBtn').classList.remove('on'); });
+  if (!navigator.geolocation) { $('status').textContent = 'אין GPS בדפדפן הזה'; return; }
+  navigator.geolocation.watchPosition(onPos, err => { $('status').textContent = err.code === 1 ? 'אין הרשאת מיקום – אפשר בהגדרות הדפדפן' : 'מחפש מיקום GPS…'; }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+  $('meBtn').classList.add('on');
+}
+function fit() { map.fitBounds(L.latLngBounds(line).pad(.15)); }
+
+function onPos(p) {
+  const here = [p.coords.latitude, p.coords.longitude];
+  if (!me) {
+    acc = L.circle(here, { radius: p.coords.accuracy, color: '#1a73e8', weight: 1, fillOpacity: .12 }).addTo(map);
+    me = L.marker(here, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), zIndexOffset: 1000 }).addTo(map);
+  } else { me.setLatLng(here); acc.setLatLng(here).setRadius(p.coords.accuracy); }
+  if (follow) map.setView(here, Math.max(map.getZoom(), 16));
+  // nearest point on the route
+  let best = 1e12, bi = 0;
+  line.forEach((q, i) => { const d = dist(here, q); if (d < best) { best = d; bi = i; } });
+  const dStart = dist(here, [S.lat, S.lng]);
+  let msg;
+  if (best > 150) msg = dStart < 20000 ? `📍 ${fmt(dStart)} מנקודת ההתחלה` : 'את/ה רחוק/ה מהמסלול – נווט/י קודם לנקודת ההתחלה';
+  else msg = `✅ על המסלול · עברת ~${fmt(cum[bi])} מתוך ${fmt(total)}`;
+  $('status').textContent = msg;
+}
+
+let wake;
+async function keepAwake() { try { wake = await navigator.wakeLock.request('screen'); } catch (e) { } }
+$('mapBtn').onclick = () => { $('intro').classList.add('hidden'); $('mapScreen').classList.remove('hidden'); if (!map) initMap(); else map.invalidateSize(); keepAwake(); };
+$('backBtn').onclick = () => { $('mapScreen').classList.add('hidden'); $('intro').classList.remove('hidden'); };
+$('meBtn').onclick = () => { follow = true; $('meBtn').classList.add('on'); if (me) map.setView(me.getLatLng(), Math.max(map.getZoom(), 16)); };
+$('fitBtn').onclick = () => { follow = false; $('meBtn').classList.remove('on'); fit(); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && map) keepAwake(); });

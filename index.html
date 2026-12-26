@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b8a3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="טיולים">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>מחברת טיולים</title>
+</head>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1d2a1f;background:linear-gradient(160deg,#d8f0dc,#cfe4f5);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 14px 40px}
+h1{margin:0;font-size:32px;color:#2b5d34}.sub{color:#555;margin:4px 0 16px;font-size:15px}
+.bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.chip{border:0;border-radius:20px;padding:8px 16px;background:#fff;font-size:15px;font-weight:600;color:#2b5d34;box-shadow:0 1px 4px rgba(0,0,0,.1);font-family:inherit}
+.chip.on{background:#2b8a3e;color:#fff}
+#q{width:100%;padding:12px 14px;border-radius:14px;border:0;font-size:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.1);font-family:inherit}
+a.card{display:block;background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;text-decoration:none;color:inherit;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.card h3{margin:0 0 2px;font-size:19px;color:#2b5d34}.area{font-size:13px;color:#777}
+.tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}.tags span{background:#f3f7f2;border-radius:10px;padding:4px 10px;font-size:13px}
+.notes{font-size:13px;color:#555;margin-top:8px}.done{color:#1971c2;font-size:13px;margin-top:6px}
+.empty{text-align:center;color:#666;padding:30px}
+</style>
+<body><div class="wrap">
+<h1>📒 מחברת טיולים</h1><div class="sub" id="cnt"></div>
+<div class="bar"><button class="chip on" data-f="">הכל</button><button class="chip" data-f="ארץ">בארץ</button><button class="chip" data-f="חו&quot;ל">בחו"ל</button><button class="chip" data-f="todo">עוד לא טיילנו</button></div>
+<input id="q" placeholder="חיפוש: שם, אזור, קושי…">
+<div id="list"></div></div>
+<script>
+const T=[{"slug": "sovev-dalia", "name": "שביל סובב דליה", "where": "ארץ", "area": "רמות מנשה", "len": "4.3 ק\"מ", "time": "1.5 שעות", "kind": "מעגלי", "level": "קל", "notes": "לא לעגלות; חלקלק אחרי גשם; עגלת קפה בכניסה", "done": "", "rate": ""}, {"slug": "nachal-zippori", "name": "נחל ציפורי – ראס עלי לעין יבקע", "where": "ארץ", "area": "הגליל התחתון", "len": "7 ק\"מ", "time": "3 שעות", "kind": "הלוך-חזור", "level": "קל", "notes": "טבילה רק בעין יבקע; חשוף לשמש; קיצור מונגש עד טחנת הנזירים", "done": "", "rate": ""}, {"slug": "nachal-tavor", "name": "נחל תבור – קניון הבזלת", "where": "ארץ", "area": "הגליל התחתון", "len": "7.5 ק\"מ", "time": "4 שעות", "kind": "מעגלי", "level": "בינוני", "notes": "קניון בזלת ומעבר יתדות; טיפוס תלול בסוף; כלבים אסורים", "done": "", "rate": ""}, {"slug": "givat-hamore", "name": "גבעת המורה הנגישה", "where": "ארץ", "area": "עמק יזרעאל", "len": "10 ק\"מ ברכב + 1.3 ק\"מ", "time": "", "kind": "דרך נוף ברכב + שביל נגיש", "level": "קל", "notes": "נגיש לכיסא גלגלים; 3 תחנות; אירוס נצרתי במרץ-אפריל", "done": "", "rate": ""}, {"slug": "park-goren", "name": "פארק גורן – מצפור מונפורט", "where": "ארץ", "area": "הגליל המערבי", "len": "200 מ' נגיש / 3.3 ק\"מ", "time": "15 דק' – 1.5 שעות", "kind": "הלוך-חזור", "level": "קל", "notes": "שביל נגיש לתצפית; מוצל; קרוב לקיבוץ אילון", "done": "", "rate": ""}, {"slug": "nachal-betzet-eilon", "name": "נחל בצת מקיבוץ אילון", "where": "ארץ", "area": "הגליל המערבי", "len": "4.4 ק\"מ", "time": "2.5 שעות", "kind": "הלוך-חזור", "level": "בינוני", "notes": "עלייה בחזרה לקיבוץ; בריכה ועינות כרכרה; לא לעגלות", "done": "", "rate": ""}]; let f='', q='';
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function draw(){const L=T.filter(t=>(!f||(f==='todo'?!t.done:t.where===f))&&(!q||Object.values(t).join(' ').includes(q)));
+document.getElementById('cnt').textContent=T.length+' מסלולים · עודכן 26.12.2026';
+document.getElementById('list').innerHTML=L.map(t=>`<a class="card" href="./${e(t.slug)}/"><h3>${e(t.name)}</h3><div class="area">${e(t.area)}${t.where&&t.where!=='ארץ'?' · '+e(t.where):''}</div>
+<div class="tags">${[t.len,t.time,t.kind,t.level].filter(Boolean).map(x=>`<span>${e(x)}</span>`).join('')}${t.rate?`<span>${'★'.repeat(+t.rate||0)}</span>`:''}</div>
+${t.notes?`<div class="notes">${e(t.notes)}</div>`:''}${t.done?`<div class="done">✔ טיילנו: ${e(t.done)}</div>`:''}</a>`).join('')||'<div class="empty">אין מסלולים שמתאימים</div>';}
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');f=b.dataset.f;draw();});
+document.getElementById('q').oninput=ev=>{q=ev.target.value.trim();draw();};draw();
+</script></body></html>
