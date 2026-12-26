@@ -30,7 +30,7 @@ $('sheet').onclick = e => { if (e.target.id === 'sheet') $('sheet').classList.ad
 // ---- map ----
 let map, me, acc, follow = true, line = [], cum = [0], total = 0;
 function dist(a, b) { const k = Math.PI / 180, x = (b[1] - a[1]) * k * Math.cos((a[0] + b[0]) / 2 * k), y = (b[0] - a[0]) * k; return Math.hypot(x, y) * 6371000; }
-function fmt(m) { return m >= 1000 ? (m / 1000).toFixed(1) + ' ק"מ' : Math.round(m / 10) * 10 + ' מ\''; }
+function fmt(m) { return m >= 100000 ? Math.round(m / 1000).toLocaleString('he-IL') + ' ק"מ' : m >= 1000 ? (m / 1000).toFixed(1) + ' ק"מ' : Math.round(m / 10) * 10 + ' מ\''; }
 
 function initMap() {
   map = L.map('map', { zoomControl: false });
@@ -70,7 +70,6 @@ function onPos(p) {
     acc = L.circle(here, { radius: p.coords.accuracy, color: '#1a73e8', weight: 1, fillOpacity: .12 }).addTo(map);
     me = L.marker(here, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), zIndexOffset: 1000 }).addTo(map);
   } else { me.setLatLng(here); acc.setLatLng(here).setRadius(p.coords.accuracy); }
-  if (follow) map.setView(here, Math.max(map.getZoom(), 16));
   // nearest point on the route
   // distance to each segment (not just to vertices), so sparse road-trip lines work too
   let best = 1e12, along = 0;
@@ -85,6 +84,8 @@ function onPos(p) {
   let msg;
   if (best > near) msg = dStart < 20000 ? `📍 ${fmt(dStart)} מנקודת ההתחלה` : (R.roadTrip ? `📍 ${fmt(best)} מהמסלול` : 'את/ה רחוק/ה מהמסלול – נווט/י קודם לנקודת ההתחלה');
   else msg = `✅ על המסלול · עברת ~${fmt(along)} מתוך ${fmt(total)}`;
+  // far away (e.g. planning from home): keep the route in view instead of jumping to the user
+  if (follow && best < 20000) map.setView(here, Math.max(map.getZoom(), 16));
   $('status').textContent = msg;
 }
 
