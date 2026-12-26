@@ -9,7 +9,7 @@
   Without it, the cards are built from the route files alone.
 - Writes index.html and routes.json at the repo root.
 """
-import json, os, sys, html, math, glob, datetime, re
+import json, os, sys, html, math, glob, datetime, re, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
@@ -51,15 +51,22 @@ def head(title, prefix, extra=''):
 {extra}</head>'''
 
 
+def asset_version():
+    h = hashlib.sha1()
+    for f in ('route.js', 'route.css'):
+        h.update(open(os.path.join(ROOT, 'assets', f), 'rb').read())
+    return h.hexdigest()[:8]
+
+
 def build_route(path):
     R = orient(json.load(open(path, encoding='utf-8')))
     slug = R['slug']
     body = open(os.path.join(SRC, 'route_body.html'), encoding='utf-8').read()
     page = (head(R['title'] + ' – ' + R['subtitle'], '../',
-                 '<link rel="stylesheet" href="../assets/leaflet.css">\n<link rel="stylesheet" href="../assets/route.css">\n')
+                 '<link rel="stylesheet" href="../assets/leaflet.css">\n<link rel="stylesheet" href="../assets/route.css?v=' + asset_version() + '">\n')
             + '<body>\n' + body
             + '<script>window.R = ' + json.dumps(R, ensure_ascii=False, separators=(',', ':')) + ';</script>\n'
-            + '<script src="../assets/leaflet.js"></script>\n<script src="../assets/route.js"></script>\n</body></html>\n')
+            + '<script src="../assets/leaflet.js"></script>\n<script src="../assets/route.js?v=' + asset_version() + '"></script>\n</body></html>\n')
     os.makedirs(os.path.join(ROOT, slug), exist_ok=True)
     open(os.path.join(ROOT, slug, 'index.html'), 'w', encoding='utf-8').write(page)
     return R
