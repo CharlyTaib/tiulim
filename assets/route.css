@@ -38,3 +38,9 @@ button.big.alt{background:#1971c2;margin-top:12px}
 .docs a.doc{display:block;padding:11px 14px;margin:6px 0;border-radius:10px;background:#fff;border:1px solid #cfe3d3;color:#1d5f2c;text-decoration:none;font-weight:600}
 .docs a.doc.priv{border-color:#e6d3a3;color:#7a5a12}
 .docs .docnote{margin:6px 2px 0;font-size:12px;color:#888}
+
+a.dl{display:inline-block;margin:2px 4px 0 0;padding:2px 9px;border-radius:999px;background:#fff7e0;border:1px solid #e6d3a3;color:#7a5a12;text-decoration:none;font-size:.92em;font-weight:600}
+.prep{margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:#fff8ec;border:1px solid #f0dfb8}
+.prep h4{margin:0 0 6px;font-size:15px;color:#a0620a}
+.prep ul{margin:0;padding-inline-start:18px}
+.prep li{margin:6px 0;line-height:1.5;font-size:14px}
