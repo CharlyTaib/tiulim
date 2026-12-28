@@ -103,7 +103,7 @@ function openMap(s){curStep=s;$('mapv').style.display='flex';$('mt').textContent
  if(s.track){pts=T[s.track].split(' ').map(x=>x.split(',').map(Number));layers.push(L.polyline(pts,{color:'#e8590c',weight:6,opacity:.9}).addTo(map))}
  layers.push(L.marker(pts?pts[0]:p).addTo(map).bindPopup(esc(s.nm)));
  setTimeout(()=>{map.invalidateSize();pts?map.fitBounds(L.latLngBounds(pts).pad(.3)):map.setView(p,16)},50);
- $('st').innerHTML='📍 מחפש את המיקום שלך…<div class="row">'+nav(s.lat,s.lng)+'</div>';
+ $('st').innerHTML='📍 מחפש את המיקום שלך…<div class="row btns">'+nav(s.lat,s.lng)+'</div>';
  if(navigator.geolocation){if(watchId)navigator.geolocation.clearWatch(watchId);watchId=navigator.geolocation.watchPosition(pos=>{
   const me=[pos.coords.latitude,pos.coords.longitude];
   if(!meM)meM=L.marker(me,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[22,22]})}).addTo(map);else meM.setLatLng(me);
