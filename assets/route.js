@@ -12,6 +12,8 @@ $('howto').innerHTML = R.howto.map(s => `<li>${md(s)}</li>`).join('');
 if (R.howtoTitle) document.querySelector('.howto h4').textContent = R.howtoTitle;
 if (R.mapBtnText) $('mapBtn').textContent = R.mapBtnText;
 $('warn').textContent = R.warn || ''; if (!R.warn) $('warn').remove();
+if (R.docs && R.docs.length) $('docs').innerHTML = '<h4>📎 מסמכים</h4>' + R.docs.map(d => `<a class="doc${d.private ? ' priv' : ''}" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)}</a>`).join('') + (R.docs.some(d => d.private) ? '<p class="docnote">🔒 נפתח רק כשמחוברים לחשבון ה-Google של המחברת</p>' : '');
+else $('docs').remove();
 $('tips').innerHTML = (R.tips || []).map(s => `<li>${md(s)}</li>`).join('');
 if (R.source) $('src').innerHTML = 'מקור: ' + esc(R.source.name) + (R.source.url ? ` · <a href="${esc(R.source.url)}" target="_blank" rel="noopener">לפוסט המקורי</a>` : '');
 
