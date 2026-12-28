@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>סימולציה – מצב יום · אופציה ג׳</title>
+<link rel="stylesheet" href="../assets/leaflet.css">
+<style>
+:root{--g:#2b8a3e;--b:#1971c2;--o:#e8590c;--bg:#f4f7f4}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:#222}
+header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:10px 12px 8px}
+.sim{font-size:11px;background:#fff3;border-radius:6px;padding:2px 8px;display:inline-block;margin-bottom:6px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{background:#fff2;border:0;color:#fff;font-size:22px;width:40px;height:40px;border-radius:10px}
+.nav .t{flex:1;text-align:center}.nav .d{font-size:13px;opacity:.9}.nav h1{font-size:19px;margin:2px 0 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid #e3e9e3}
+.chips button{flex:none;border:1px solid #cfe3d3;background:#fff;border-radius:999px;padding:6px 11px;font-size:13px}
+.chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
+main{padding:12px;max-width:640px;margin:auto}
+.sum{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px;line-height:1.55;font-size:15px}
+.sum .meta{color:#666;font-size:13px;margin-top:6px}
+.step{background:#fff;border-radius:14px;padding:12px 14px;margin:10px 0;border-right:5px solid #cfd8cf;position:relative}
+.step.next{border-right-color:var(--o);box-shadow:0 0 0 2px #ffe3cc}
+.step.done{opacity:.5}.step.done .nm{text-decoration:line-through}
+.step .top{display:flex;gap:10px;align-items:flex-start}
+.step .ic{font-size:24px;line-height:1}.step .nm{font-weight:700;font-size:16px}
+.step .tm{color:#888;font-size:12.5px}.step .nt{font-size:14px;color:#444;margin:6px 0 8px;line-height:1.5}
+.badge{position:absolute;top:-9px;left:12px;background:var(--o);color:#fff;font-size:11.5px;border-radius:999px;padding:2px 9px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns a,.btns button{border:0;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
+.waze{background:#33ccff;color:#04364a}.gm{background:#e8f0fe;color:#1a56c4}.map{background:var(--g);color:#fff}
+.chk{background:#f1f3f1;color:#333}
+.leg{color:#777;font-size:12.5px;text-align:center;margin:-2px 0}
+#mapv{position:fixed;inset:0;z-index:20;background:#fff;display:none;flex-direction:column}
+#mapv .bar{display:flex;align-items:center;gap:8px;padding:10px;background:var(--g);color:#fff}
+#mapv .bar button{background:#fff;color:var(--g);border:0;border-radius:10px;padding:8px 12px;font-weight:700}
+#mapv .bar .ttl{flex:1;font-weight:700}
+#m{flex:1}#st{padding:10px 12px;font-size:14px;background:#fffbe9;border-top:1px solid #f0e3b5}
+#st .row{display:flex;gap:6px;margin-top:8px}
+.me{width:16px;height:16px;border-radius:50%;background:#1971c2;border:3px solid #fff;box-shadow:0 0 0 2px #1971c2}
+footer{color:#888;font-size:12px;text-align:center;padding:20px}
+</style></head><body>
+<header>
+ <span class="sim">🧪 סימולציה – 2 ימים לדוגמה</span>
+ <div class="nav"><button id="prev" aria-label="יום קודם">‹</button><div class="t"><div class="d" id="dd"></div><h1 id="dt"></h1></div><button id="next" aria-label="יום הבא">›</button></div>
+</header>
+<div class="chips" id="chips"></div>
+<main id="main"></main>
+<div id="mapv"><div class="bar"><button id="back">→ חזרה ליום</button><div class="ttl" id="mt"></div></div><div id="m"></div><div id="st"></div></div>
+<footer>בטיול האמיתי הדף נפתח אוטומטית על היום של היום. ✓ סימון שלבים נשמר במכשיר.</footer>
+<script src="../assets/leaflet.js"></script>
+<script>
+const T={
+ clee:"42.97972,-122.08335 42.97966,-122.08335 42.9796,-122.08324 42.97952,-122.08325 42.97948,-122.08331 42.97942,-122.08409 42.97938,-122.08366 42.97934,-122.08368 42.9793,-122.08411 42.97919,-122.08355 42.97911,-122.08336 42.97911,-122.0839 42.97907,-122.08405 42.97914,-122.08447 42.97914,-122.08521 42.9789,-122.08622 42.9789,-122.08638 42.97875,-122.08694 42.97849,-122.08756 42.97791,-122.08842 42.9777,-122.08895 42.97744,-122.08915 42.97715,-122.08911 42.97695,-122.08932 42.97684,-122.08956 42.97679,-122.0895 42.97682,-122.08928 42.97691,-122.08914 42.97735,-122.08874 42.97745,-122.08857 42.97767,-122.08794 42.97791,-122.08707 42.97789,-122.08677 42.97801,-122.08648 42.97801,-122.08589 42.97796,-122.08593 42.97785,-122.08651 42.97783,-122.08613 42.97767,-122.08663 42.97759,-122.08713 42.97749,-122.0873 42.97682,-122.08834 42.97664,-122.08846 42.97651,-122.08848 42.97646,-122.08844",
+ watch:"42.9437,-122.17549 42.94335,-122.17576 42.943,-122.17626 42.94293,-122.17627 42.94255,-122.17551 42.94219,-122.17432 42.94212,-122.17397 42.94215,-122.17392 42.94269,-122.17418 42.9429,-122.17413 42.94304,-122.17415 42.94284,-122.17394 42.9424,-122.17312 42.94281,-122.17336 42.94305,-122.17332 42.9427,-122.17294 42.9426,-122.17276 42.94296,-122.17287 42.94283,-122.17266 42.943,-122.17269 42.94286,-122.17249 42.94285,-122.1724 42.94293,-122.17227 42.94299,-122.17231",
+ hoh:"47.86138,-123.93413 47.86161,-123.93436 47.86172,-123.93441 47.8618,-123.93435 47.86179,-123.93409 47.86159,-123.93362 47.8616,-123.93349 47.86165,-123.93346 47.86175,-123.93348 47.86193,-123.93388 47.862,-123.93428 47.86212,-123.93433 47.86237,-123.93432 47.86244,-123.93437 47.8628,-123.93403 47.86299,-123.93361 47.86308,-123.93353 47.86319,-123.93351 47.86328,-123.93322 47.86339,-123.9331 47.86348,-123.93307 47.86378,-123.93319 47.86408,-123.93317 47.86439,-123.93339 47.86459,-123.93339 47.86465,-123.93335 47.86474,-123.93307 47.86466,-123.93238 47.86458,-123.93226 47.86436,-123.93222 47.86416,-123.93171 47.86402,-123.9315 47.86378,-123.9314 47.86371,-123.93152 47.86362,-123.93191 47.86333,-123.93196 47.86314,-123.93182 47.86291,-123.93197 47.86258,-123.9319 47.86253,-123.93193 47.86247,-123.93211 47.86264,-123.93259 47.86266,-123.93281 47.86259,-123.9331 47.86243,-123.9333 47.86215,-123.93321 47.86194,-123.93343 47.86175,-123.93348"};
+const DAYS=[
+{date:'2027-08-26',dd:'חמישי 26.8 · יום 3 · עם הילדים',title:'יום מלא ב-Crater Lake',
+ sum:'סיבוב שלם סביב המכתש ב-Rim Drive עם תצפיות, ירידה לאגם בשביל Cleetwood Cove, ושקיעה מראש Watchman Peak. חוזרים לישון באותו מקום.',
+ meta:'🚗 כ-2 שעות נהיגה בסך הכל · 🥾 כ-6 ק"מ הליכה · 🛏 Mazama Village',
+ steps:[
+ {ic:'🚗',t:'08:00',nm:'יציאה ל-Rim Village',nt:'כ-15 דק\' נסיעה מהלינה. חונים ליד מרכז המבקרים.',lat:42.9116,lng:-122.14294,leg:'15 דק\''},
+ {ic:'👀',t:'08:20',nm:'Sinnott Overlook',nt:'מרפסת אבן מתחת למרכז המבקרים – התצפית הראשונה על האגם ועל Wizard Island.',lat:42.9116,lng:-122.14294,map:1},
+ {ic:'👀',t:'09:00',nm:'Discovery Point',nt:'כ-2 ק"מ נסיעה מערבה. כאן ראו לראשונה את האגם ב-1853. תצפית מהחניון.',lat:42.92048,lng:-122.16252,map:1,leg:'5 דק\''},
+ {ic:'🥾',t:'10:00',nm:'Cleetwood Cove Trail – ירידה לאגם',nt:'כ-3.5 ק"מ הלוך-חזור, ~200 מ\' ירידה; העלייה חזרה תלולה – לקחת מים. הדרך היחידה לגעת במים; מהרציף יוצא השייט ל-Wizard Island (בהזמנה מראש).',lat:42.97972,lng:-122.08335,track:'clee',map:1,leg:'כ-35 דק\' בצד הצפוני של Rim Drive'},
+ {ic:'👀',t:'13:30',nm:'Cloudcap Overlook',nt:'הנקודה הגבוהה ביותר שמגיעים אליה ברכב סביב האגם. ארוחת צהריים מהצידנית.',lat:42.93477,lng:-122.04861,map:1,leg:'15 דק\''},
+ {ic:'👀',t:'14:30',nm:'Phantom Ship',nt:'סלע קטן באגם שנראה כמו ספינת רפאים. תצפית קצרה מהחניון.',lat:42.90001,lng:-122.09571,map:1,leg:'15 דק\''},
+ {ic:'🛏',t:'15:30',nm:'מנוחה בלינה',nt:'חזרה ל-Mazama Village להתרעננות.',lat:42.86761,lng:-122.16663,leg:'25 דק\''},
+ {ic:'🌅',t:'18:45',nm:'Watchman Peak – שקיעה',nt:'2.6 ק"מ הלוך-חזור, ~130 מ\' טיפוס. השקיעה מעל Wizard Island – לקחת פנס לירידה.',lat:42.94579,lng:-122.16871,track:'watch',map:1,leg:'25 דק\''},
+ {ic:'🛏',t:'21:00',nm:'לילה: Mazama Village',nt:'לילה שני באותו מקום.',lat:42.86761,lng:-122.16663,leg:'25 דק\''}]},
+{date:'2027-09-07',dd:'שלישי 7.9 · יום 15 · לבד',title:'יער הגשם Hoh ו-Ruby Beach',
+ sum:'יוצאים מוקדם ליער הגשם לפני התור בכניסה, הולכים בין עצים מכוסי טחב, ואחר הצהריים חוף Ruby בשעת השפל.',
+ meta:'🚗 כ-2.5 שעות נהיגה · 🥾 כ-3 ק"מ הליכה · 🛏 Kalaloch',
+ steps:[
+ {ic:'🚗',t:'07:45',nm:'יציאה ל-Hoh Rain Forest',nt:'כשעה נסיעה. להגיע לפני 9:00 – אחר כך יש תור ארוך של רכבים בכניסה לפארק.',lat:47.86047,lng:-123.93439,leg:'כשעה'},
+ {ic:'🥾',t:'08:50',nm:'Hall of Mosses',nt:'לולאה של 1.3 ק"מ, שטוחה. מייפלים ענקיים עטופי טחב – היער הכי ירוק שתראו. אפשר להוסיף את Spruce Nature Trail (2 ק"מ) מאותו חניון.',lat:47.86047,lng:-123.93439,track:'hoh',map:1},
+ {ic:'🍽',t:'11:30',nm:'צהריים ב-Forks',nt:'כ-45 דק\' נסיעה. עיירה קטנה עם מסעדות ומכולת.',lat:47.9504,lng:-124.3855,leg:'45 דק\''},
+ {ic:'🌊',t:'14:00',nm:'Ruby Beach – בשעת השפל',nt:'ירידה קצרה מהחניון לחוף. סלעי ים, עצים שנסחפו ובריכות גאות. לבדוק טבלת גאות – השפל של היום קובע את השעה.',lat:47.71095,lng:-124.41575,map:1,leg:'כ-50 דק\''},
+ {ic:'🛏',t:'17:00',nm:'לילה: Kalaloch',nt:'כ-15 דק\' דרומה. שקיעה מהצוק מעל החוף.',lat:47.6053,lng:-124.37162,leg:'15 דק\''}]}];
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='simdays-done';let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+let cur=0;const today=new Date().toISOString().slice(0,10);const ti=DAYS.findIndex(d=>d.date===today);if(ti>=0)cur=ti;
+const q=new URLSearchParams(location.search).get('d');if(q&&DAYS[+q-1])cur=+q-1;
+function nav(lat,lng){return `<a class="waze" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${lat},${lng}&navigate=yes">🚗 Waze</a><a class="gm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}">Google Maps</a>`}
+function render(){
+ const D=DAYS[cur];$('dd').textContent=D.dd;$('dt').textContent=D.title;
+ $('chips').innerHTML=DAYS.map((d,i)=>`<button class="${i===cur?'on':''}" data-i="${i}">${esc(d.dd.split(' · ')[0])}</button>`).join('');
+ const st=D.steps;const firstOpen=st.findIndex((s,i)=>!done[D.date+':'+i]);
+ $('main').innerHTML=`<div class="sum">${esc(D.sum)}<div class="meta">${esc(D.meta)}</div></div>`+st.map((s,i)=>{const k=D.date+':'+i,isd=!!done[k],nx=i===firstOpen;
+  return (s.leg&&i>0?`<div class="leg">↓ ${esc(s.leg)}</div>`:'')+`<div class="step ${isd?'done':''} ${nx?'next':''}">${nx?'<span class="badge">הבא</span>':''}<div class="top"><div class="ic">${s.ic}</div><div><div class="tm">${esc(s.t)}</div><div class="nm">${esc(s.nm)}</div></div></div><div class="nt">${esc(s.nt)}</div><div class="btns">${nav(s.lat,s.lng)}${s.map?`<button class="map" data-m="${i}">🗺 ${s.track?'מפת השביל':'מפה'} + אני</button>`:''}<button class="chk" data-c="${i}">${isd?'↺ בטל':'✓ סיימתי'}</button></div></div>`}).join('');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.i!==undefined){cur=+b.dataset.i;render();scrollTo(0,0)}
+ if(b.dataset.c!==undefined){const k=DAYS[cur].date+':'+b.dataset.c;done[k]=!done[k];save();render()}
+ if(b.dataset.m!==undefined)openMap(DAYS[cur].steps[+b.dataset.m])});
+$('prev').onclick=()=>{if(cur>0){cur--;render();scrollTo(0,0)}};$('next').onclick=()=>{if(cur<DAYS.length-1){cur++;render();scrollTo(0,0)}};
+let map,layers=[],meM,watchId,curStep;
+function dist(a,b){const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+const fmt=m=>m<1000?Math.round(m)+' מ\'':(m/1000).toFixed(m<10000?1:0)+' ק"מ';
+function openMap(s){curStep=s;$('mapv').style.display='flex';$('mt').textContent=s.nm;
+ if(!map){map=L.map('m',{zoomControl:true});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map)}
+ layers.forEach(l=>map.removeLayer(l));layers=[];
+ const p=[s.lat,s.lng];let pts=null;
+ if(s.track){pts=T[s.track].split(' ').map(x=>x.split(',').map(Number));layers.push(L.polyline(pts,{color:'#e8590c',weight:6,opacity:.9}).addTo(map))}
+ layers.push(L.marker(pts?pts[0]:p).addTo(map).bindPopup(esc(s.nm)));
+ setTimeout(()=>{map.invalidateSize();pts?map.fitBounds(L.latLngBounds(pts).pad(.3)):map.setView(p,16)},50);
+ $('st').innerHTML='📍 מחפש את המיקום שלך…<div class="row">'+nav(s.lat,s.lng)+'</div>';
+ if(navigator.geolocation){if(watchId)navigator.geolocation.clearWatch(watchId);watchId=navigator.geolocation.watchPosition(pos=>{
+  const me=[pos.coords.latitude,pos.coords.longitude];
+  if(!meM)meM=L.marker(me,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[22,22]})}).addTo(map);else meM.setLatLng(me);
+  let msg;const st=dist(me,pts?pts[0]:p);
+  if(pts){let best=1e9,bi=0;pts.forEach((q,i)=>{const d=dist(me,q);if(d<best){best=d;bi=i}});
+   if(best<60){let walked=0;for(let i=1;i<=bi;i++)walked+=dist(pts[i-1],pts[i]);let tot=0;for(let i=1;i<pts.length;i++)tot+=dist(pts[i-1],pts[i]);msg=`✅ על השביל · עברת ${fmt(walked)} מתוך ${fmt(tot)}`}
+   else msg=`📍 ${fmt(st)} מתחילת השביל`}else msg=`📍 ${fmt(st)} מהנקודה`;
+  $('st').firstChild.textContent=msg},()=>{$('st').firstChild.textContent='⚠️ אין הרשאת מיקום – אפשר להפעיל בהגדרות הדפדפן'},{enableHighAccuracy:true,maximumAge:5000})}}
+$('back').onclick=()=>{$('mapv').style.display='none';if(watchId){navigator.geolocation.clearWatch(watchId);watchId=null}};
+render();
+</script></body></html>
