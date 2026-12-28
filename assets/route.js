@@ -1,7 +1,7 @@
 const R = window.R;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(((?:https:\/\/|\.\.\/)[^)\s]+)\)/g, '<a class="dl" href="$2" target="_blank" rel="noopener">$1</a>');
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(((?:https:\/\/|\.\.\/|#)[^)\s]+)\)/g, '<a class="dl" href="$2" target="_blank" rel="noopener">$1</a>');
 
 // ---- intro ----
 $('t').textContent = R.title; $('st').textContent = R.subtitle;
@@ -16,6 +16,8 @@ if (R.docs && R.docs.length) $('docs').innerHTML = '<h4>📎 מסמכים</h4>' 
 else $('docs').remove();
 if (R.prep && R.prep.length) $('prep').innerHTML = '<h4>' + esc(R.prepTitle || '📋 להזמין ולסדר מראש') + '</h4><ul>' + R.prep.map(x => `<li>${md(x)}</li>`).join('') + '</ul>';
 else $('prep').remove();
+if (R.stays && R.stays.length) $('stays').innerHTML = '<h4>' + esc(R.staysTitle || '🛏 לינה') + '</h4>' + R.stays.map((x, i) => `<div class="stay" id="stay-${i + 1}"><div class="sh"><b>${esc(x.when)}</b> · ${esc(x.nights)} · <b>${esc(x.place)}</b></div><div class="sr">${md(x.rec)}</div><div class="sl">${(x.links || []).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div><div class="${x.booked ? 'ok' : 'wait'}">${x.booked ? md(x.booked) : '⏳ עוד לא הוזמן'}</div></div>`).join('');
+else $('stays').remove();
 $('tips').innerHTML = (R.tips || []).map(s => `<li>${md(s)}</li>`).join('');
 if (R.source) $('src').innerHTML = 'מקור: ' + esc(R.source.name) + (R.source.url ? ` · <a href="${esc(R.source.url)}" target="_blank" rel="noopener">לפוסט המקורי</a>` : '');
 

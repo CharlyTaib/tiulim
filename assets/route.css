@@ -44,3 +44,11 @@ a.dl{display:inline-block;margin:2px 4px 0 0;padding:2px 9px;border-radius:999px
 .prep h4{margin:0 0 6px;font-size:15px;color:#a0620a}
 .prep ul{margin:0;padding-inline-start:18px}
 .prep li{margin:6px 0;line-height:1.5;font-size:14px}
+
+.stays{margin:14px 0 4px;padding:12px;border-radius:14px;background:#eef4fb;border:1px solid #cfe0f3}
+.stays h4{margin:0 0 8px;font-size:15px;color:#1864ab}
+.stay{background:#fff;border-radius:10px;padding:10px 12px;margin:8px 0;border:1px solid #dbe7f5;scroll-margin-top:12px}
+.stay .sh{font-size:14.5px}.stay .sr{font-size:13px;color:#555;margin:4px 0 6px;line-height:1.5}
+.stay .sl a{display:inline-block;margin:0 0 4px 6px;padding:5px 11px;border-radius:999px;background:#1971c2;color:#fff;text-decoration:none;font-size:13px}
+.stay .wait{font-size:12.5px;color:#a0620a;margin-top:2px}.stay .ok{font-size:12.5px;color:#2b8a3e;margin-top:2px}
+.stay:target{outline:2px solid #1971c2}
