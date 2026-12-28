@@ -12,7 +12,7 @@ $('howto').innerHTML = R.howto.map(s => `<li>${md(s)}</li>`).join('');
 if (R.howtoTitle) document.querySelector('.howto h4').textContent = R.howtoTitle;
 if (R.mapBtnText) $('mapBtn').textContent = R.mapBtnText;
 $('warn').textContent = R.warn || ''; if (!R.warn) $('warn').remove();
-if (R.docs && R.docs.length) $('docs').innerHTML = '<h4>📎 מסמכים</h4>' + R.docs.map(d => `<a class="doc${d.private ? ' priv' : ''}" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)}</a>`).join('') + (R.docs.some(d => d.private) ? '<p class="docnote">🔒 נפתח רק כשמחוברים לחשבון ה-Google של המחברת</p>' : '');
+if (R.docs && R.docs.length) $('docs').innerHTML = '<h4>📎 מסמכים</h4>' + R.docs.map(d => `<a class="doc${d.private ? ' priv' : ''}" href="${esc(d.url)}"${/^https?:/.test(d.url) ? ' target="_blank" rel="noopener"' : ''}>${esc(d.label)}</a>`).join('') + (R.docs.some(d => d.private) ? '<p class="docnote">🔒 נפתח רק כשמחוברים לחשבון ה-Google של המחברת</p>' : '');
 else $('docs').remove();
 if (R.prep && R.prep.length) $('prep').innerHTML = '<h4>' + esc(R.prepTitle || '📋 להזמין ולסדר מראש') + '</h4><ul>' + R.prep.map(x => `<li>${md(x)}</li>`).join('') + '</ul>';
 else $('prep').remove();

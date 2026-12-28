@@ -53,7 +53,7 @@ def head(title, prefix, extra=''):
 
 def asset_version():
     h = hashlib.sha1()
-    for f in ('route.js', 'route.css'):
+    for f in ('route.js', 'route.css', 'days.js', 'days.css'):
         h.update(open(os.path.join(ROOT, 'assets', f), 'rb').read())
     return h.hexdigest()[:8]
 
@@ -70,6 +70,21 @@ def build_route(path):
     os.makedirs(os.path.join(ROOT, slug), exist_ok=True)
     open(os.path.join(ROOT, slug, 'index.html'), 'w', encoding='utf-8').write(page)
     return R
+
+
+def build_days(path):
+    """src/days/<slug>.json -> <slug>/days/index.html (day mode: a screen per trip day)."""
+    D = json.load(open(path, encoding='utf-8'))
+    slug = D['slug']
+    v = asset_version()
+    body = open(os.path.join(SRC, 'days_body.html'), encoding='utf-8').read()
+    page = (head(D['title'] + ' – מצב יום', '../../',
+                 '<link rel="stylesheet" href="../../assets/leaflet.css">\n<link rel="stylesheet" href="../../assets/days.css?v=' + v + '">\n')
+            + '<body>\n' + body
+            + '<script>window.TRIP = ' + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';</script>\n'
+            + '<script src="../../assets/leaflet.js"></script>\n<script src="../../assets/days.js?v=' + v + '"></script>\n</body></html>\n')
+    os.makedirs(os.path.join(ROOT, slug, 'days'), exist_ok=True)
+    open(os.path.join(ROOT, slug, 'days', 'index.html'), 'w', encoding='utf-8').write(page)
 
 
 def slug_from_url(u):
@@ -90,6 +105,8 @@ def load_rows(p):
 
 def main():
     routes = {}
+    for f in sorted(glob.glob(os.path.join(SRC, 'days', '*.json'))):
+        build_days(f)
     for f in sorted(glob.glob(os.path.join(SRC, 'routes', '*.json'))):
         R = build_route(f)
         routes[R['slug']] = R
