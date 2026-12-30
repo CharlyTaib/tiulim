@@ -67,3 +67,5 @@ a.dl{display:inline-block;margin:2px 4px 0 0;padding:2px 9px;border-radius:999px
 .stay .okt{font-size:13px;color:#444;margin:6px 0 2px;line-height:1.55}
 .stay .pdt{font-size:12.5px;color:#6741d9;margin-top:4px}
 .stay details.more summary{font-size:12px;color:#888;cursor:pointer;margin-top:4px}
+
+.card a.home{display:inline-block;margin:0 0 8px;font-size:13px;color:#2b8a3e;text-decoration:none;background:#e9f3ea;border-radius:999px;padding:4px 12px}
