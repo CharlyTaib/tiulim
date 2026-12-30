@@ -58,7 +58,7 @@ a.dl{display:inline-block;margin:2px 4px 0 0;padding:2px 9px;border-radius:999px
 .stxt{font-size:13.5px;margin:6px 0 8px;color:#444}
 .schips{display:flex;flex-wrap:wrap;gap:5px}
 .sc{font-size:12px;padding:3px 8px;border-radius:999px;text-decoration:none;border:1px solid}
-.sc.ok{background:#fff;color:#868e96;border-color:#e9ecef}.sc.todo{background:#fff8ec;color:#b35c00;border-color:#ffd8a8}.sc.pend{background:#f3f0ff;color:#6741d9;border-color:#d0bfff}
+.sc.ok{background:#ebfbee;color:#2b8a3e;border-color:#b2f2bb}.sc.todo{background:#fff8ec;color:#b35c00;border-color:#ffd8a8}.sc.pend{background:#f3f0ff;color:#6741d9;border-color:#d0bfff}
 .stay.todo{background:#fff8ec;border-color:#ffe3bf;border-right:4px solid #ffa94d}
 
 .stay.pend{background:#f8f6ff;border-color:#e5dbff;border-right:4px solid #9775fa}
