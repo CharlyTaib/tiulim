@@ -12,7 +12,7 @@ let cur=0;const ti=DAYS.findIndex(d=>d.date===today);if(ti>=0)cur=ti;else if(tod
 const hm=location.hash.match(/^#d=(\d{1,2})\.(\d{1,2})$/);
 if(hm){const i=DAYS.findIndex(d=>{const[,m,dd]=d.date.split('-');return +dd===+hm[1]&&+m===+hm[2]});if(i>=0)cur=i}
 const short=d=>{const[,m,dd]=d.date.split('-');return (+dd)+'.'+(+m)};
-function nav(lat,lng){return `<a class="waze" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${lat},${lng}&navigate=yes">🚗 Waze</a><a class="gm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving">Google Maps</a>`}
+function nav(lat,lng,q){const w=q?`q=${encodeURIComponent(q)}`:`ll=${lat},${lng}`,g=q?encodeURIComponent(q):`${lat},${lng}`;return `<a class="waze" target="_blank" rel="noopener" href="https://waze.com/ul?${w}&navigate=yes">🚗 Waze</a><a class="gm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${g}&travelmode=driving">Google Maps</a>`}
 function render(){
  const D=DAYS[cur];$('dd').textContent=D.dd;$('dt').textContent=D.title;
  $('chips').innerHTML=DAYS.map((d,i)=>`<button class="${i===cur?'on':''} ${d.date===today?'today':''}" data-i="${i}">${short(d)}</button>`).join('');
@@ -26,7 +26,7 @@ function render(){
  h+='</div>';
  h+=st.map((s,i)=>{const k=D.date+':'+i,isd=!!done[k],nx=i===firstOpen;
   const ll=s.lat!=null;const tr=s.track&&T[s.track];
-  return (s.leg?`<div class="leg">↓ ${esc(s.leg)}</div>`:'')+`<div class="step ${isd?'done':''} ${nx?'next':''}">${nx?'<span class="badge">הבא</span>':''}<div class="top"><div class="ic">${s.ic||'📍'}</div><div><div class="tm">${esc(s.t||'')}</div><div class="nm">${esc(s.nm)}</div></div></div>${s.nt?`<div class="nt">${md(s.nt)}</div>`:''}<div class="btns">${ll?nav(s.lat,s.lng):''}${ll?`<button class="map" data-m="${i}">🗺 ${tr?'מפת השביל':'מפה'} + אני</button>`:''}${(s.links||[]).map(l=>`<a class="lk" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}<button class="chk" data-c="${i}">${isd?'↺ בטל':'✓ סיימתי'}</button></div></div>`}).join('');
+  return (s.leg?`<div class="leg">↓ ${esc(s.leg)}</div>`:'')+`<div class="step ${isd?'done':''} ${nx?'next':''}">${nx?'<span class="badge">הבא</span>':''}<div class="top"><div class="ic">${s.ic||'📍'}</div><div><div class="tm">${esc(s.t||'')}</div><div class="nm">${esc(s.nm)}</div></div></div>${s.nt?`<div class="nt">${md(s.nt)}</div>`:''}<div class="btns">${ll?nav(s.lat,s.lng,s.q):''}${ll?`<button class="map" data-m="${i}">🗺 ${tr?'מפת השביל':'מפה'} + אני</button>`:''}${(s.links||[]).map(l=>`<a class="lk" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}<button class="chk" data-c="${i}">${isd?'↺ בטל':'✓ סיימתי'}</button></div></div>`}).join('');
  $('main').innerHTML=h;
 }
 const go=i=>{if(i>=0&&i<DAYS.length){cur=i;render();scrollTo(0,0)}};
@@ -51,7 +51,7 @@ function openMap(s){$('mapv').style.display='flex';$('mt').textContent=s.nm;
   layers.push(L.circleMarker(pts[pts.length-1],{radius:7,color:'#fff',weight:2,fillColor:'#e8590c',fillOpacity:1}).addTo(map));}
  layers.push(L.marker(p).addTo(map).bindPopup(esc(s.nm)));
  setTimeout(()=>{map.invalidateSize();pts?map.fitBounds(L.latLngBounds(pts.concat([p])).pad(.25)):map.setView(p,15)},60);
- $('st').innerHTML=`<span id="stt">📍 מחפש את המיקום שלך…</span>${pts?` · שביל ${fmt(tot)} (${fmt(tot*2)} הלוך-חזור אם אינו מעגלי)`:''}<div class="row btns">${nav(s.lat,s.lng)}<a class="gm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${(pts?pts[pts.length-1]:p).join(',')}&travelmode=walking">🚶 הליכה</a></div>`;
+ $('st').innerHTML=`<span id="stt">📍 מחפש את המיקום שלך…</span>${pts?` · שביל ${fmt(tot)} (${fmt(tot*2)} הלוך-חזור אם אינו מעגלי)`:''}<div class="row btns">${nav(s.lat,s.lng,s.q)}<a class="gm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${(pts?pts[pts.length-1]:p).join(',')}&travelmode=walking">🚶 הליכה</a></div>`;
  if(navigator.geolocation){if(watchId)navigator.geolocation.clearWatch(watchId);watchId=navigator.geolocation.watchPosition(pos=>{
   const me=[pos.coords.latitude,pos.coords.longitude];
   if(!meM)meM=L.marker(me,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[22,22]})}).addTo(map);else meM.setLatLng(me);
