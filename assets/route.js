@@ -16,7 +16,14 @@ if (R.docs && R.docs.length) $('docs').innerHTML = '<h4>📎 מסמכים</h4>' 
 else $('docs').remove();
 if (R.prep && R.prep.length) $('prep').innerHTML = '<h4>' + esc(R.prepTitle || '📋 להזמין ולסדר מראש') + '</h4><ul>' + R.prep.map(x => `<li>${md(x)}</li>`).join('') + '</ul>';
 else $('prep').remove();
-if (R.stays && R.stays.length) $('stays').innerHTML = '<h4>' + esc(R.staysTitle || '🛏 לינה') + '</h4>' + R.stays.map((x, i) => `<div class="stay" id="stay-${i + 1}"><div class="sh"><b>${esc(x.when)}</b> · ${esc(x.nights)} · <b>${esc(x.place)}</b></div><div class="sr">${md(x.rec)}</div><div class="sl">${(x.links || []).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div><div class="${x.booked ? 'ok' : 'wait'}">${x.booked ? md(x.booked) : '⏳ עוד לא הוזמן'}</div></div>`).join('');
+if (R.stays && R.stays.length) {
+  const st = x => !x.booked ? 'todo' : /^\s*⏳/.test(x.booked) ? 'pend' : 'ok';
+  const lab = {ok: '✓ הוזמן', pend: '⏳ ממתין לאישור', todo: '○ להזמין'};
+  const n = {ok: 0, pend: 0, todo: 0}; R.stays.forEach(x => n[st(x)]++);
+  const sum = n.ok === R.stays.length ? `<div class="ssum"><div class="stxt">✓ כל ${R.stays.length} מקומות הלינה הוזמנו</div></div>` : `<div class="ssum"><div class="sbar"><i style="width:${Math.round(n.ok / R.stays.length * 100)}%"></i></div><div class="stxt"><b>${n.ok}</b> מתוך ${R.stays.length} מקומות לינה הוזמנו${n.pend ? ` · ${n.pend} ממתין` : ''} · <b>${n.todo}</b> עוד להזמין</div><div class="schips">${R.stays.map((x, i) => `<a class="sc ${st(x)}" href="#stay-${i + 1}">${esc(x.when)}</a>`).join('')}</div></div>`;
+  $('stays').innerHTML = '<h4>' + esc(R.staysTitle || '🛏 לינה') + '</h4>' + sum + R.stays.map((x, i) => { const s = st(x); const search = `<div class="sr">${md(x.rec)}</div><div class="sl">${(x.links || []).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div>`;
+    return `<div class="stay ${s}" id="stay-${i + 1}"><div class="sh"><span class="pill">${lab[s]}</span><b>${esc(x.when)}</b> · ${esc(x.nights)} · <b>${esc(x.place)}</b></div>${s === 'ok' ? `<div class="okt">${md(x.booked.replace(/^\s*✅\s*/, '').replace(/^\*\*הוזמן:\s*/, '**').replace(/^\*\*הוזמן – /, '**'))}</div><details class="more"><summary>המלצה וקישורי חיפוש</summary>${search}</details>` : search + (s === 'pend' ? `<div class="pdt">${md(x.booked)}</div>` : '')}</div>`; }).join('');
+}
 else $('stays').remove();
 $('tips').innerHTML = (R.tips || []).map(s => `<li>${md(s)}</li>`).join('');
 if (R.source) $('src').innerHTML = 'מקור: ' + esc(R.source.name) + (R.source.url ? ` · <a href="${esc(R.source.url)}" target="_blank" rel="noopener">לפוסט המקורי</a>` : '');
