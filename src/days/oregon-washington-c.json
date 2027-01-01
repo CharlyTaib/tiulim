@@ -7354,8 +7354,8 @@
     {
      "ic": "🛏",
      "t": "15:00",
-     "nm": "צ'ק-אין ב-Glacier",
-     "nt": "Charming Loft Condo – בקשה נשלחה, עוד לא מאושר.",
+     "nm": "צ'ק-אין: Charming Loft Condo, Glacier",
+     "nt": "צ'ק-אין מ-15:00. הכתובת המדויקת באישור ובאפליקציית Airbnb.",
      "lat": 48.8887,
      "lng": -121.944,
      "leg": "כשעה",
@@ -7363,6 +7363,10 @@
       {
        "label": "🛏 הלינה",
        "url": "../#stay-11"
+      },
+      {
+       "label": "🔒 אישור הזמנה",
+       "url": "https://drive.google.com/file/d/1g6cICqTjbTQg2teYjjx3FSqyPcHSF3-l/view"
       }
      ]
     },
@@ -7379,8 +7383,8 @@
     {
      "ic": "🛏",
      "t": "20:30",
-     "nm": "לילה: Glacier",
-     "nt": "לילה אחד.",
+     "nm": "לילה: Charming Loft Condo",
+     "nt": "לילה אחד. צ'ק-אאוט מחר עד 11:00.",
      "lat": 48.8887,
      "lng": -121.944,
      "leg": "כ-35 דק'",
